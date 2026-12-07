@@ -14,8 +14,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Test
-        run: ./build.sh test
+      # One process per test module: on a shared runner, all tests in one process stall the main thread.
+      - name: Test core
+        run: ./build.sh test --filter AblageCoreTests
+      - name: Test UI
+        run: ./build.sh test --filter AblageUITests
       - name: Build
         run: ./build.sh zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

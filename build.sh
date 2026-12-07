@@ -6,7 +6,7 @@
 #   ./build.sh icon      Icon neu zeichnen (icon/make_icon.swift → icon/Ablage.icns), dann bauen
 #   ./build.sh install   bauen und nach ~/Applications kopieren, bei Launch Services anmelden
 #   ./build.sh zip       bauen, ad-hoc signieren und build/Ablage-<Version>.zip für ein Release packen
-#   ./build.sh test      alle Tests (swift test)
+#   ./build.sh test      alle Tests (swift test; weitere Argumente gehen an swift test, etwa --filter)
 set -euo pipefail
 cd "${0:A:h}"
 APP=build/Ablage.app
@@ -17,7 +17,7 @@ if ! command -v swift >/dev/null; then
 fi
 
 if [[ "${1:-}" == "test" ]]; then
-  exec swift test
+  exec swift test "${@:2}"
 fi
 
 if [[ "${1:-}" == "icon" || ! -f icon/Ablage.icns ]]; then

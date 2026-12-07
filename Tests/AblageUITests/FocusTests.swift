@@ -390,7 +390,7 @@ struct FocusTests {
         var replies: [Bool] = []
         #expect(model.edit.terminationReply { replies.append($0) } == .terminateLater)
         session.resolveClose(.save)
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(10 * Double(TestTiming.factor))
         while replies.isEmpty, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
         #expect(replies == [true])
         #expect(model.context.store.count(in: .history) == 1)
