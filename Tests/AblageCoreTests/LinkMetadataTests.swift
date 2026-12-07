@@ -87,7 +87,7 @@ struct LinkMetadataTests {
     }
 
     /// Polls until `condition` holds or `timeout` passes.
-    private func eventually(timeout: Duration = .seconds(3), _ condition: @MainActor () async -> Bool) async -> Bool {
+    private func eventually(timeout: Duration = TestTiming.limit(.seconds(3)), _ condition: @MainActor () async -> Bool) async -> Bool {
         let clock = ContinuousClock()
         let deadline = clock.now + timeout
         while clock.now < deadline {
@@ -190,7 +190,7 @@ struct LinkMetadataTests {
     }
 
     @Test func timeoutHoldsWhenTheFetchIgnoresCancellation() async throws {
-        let fetcher = StubLinkFetcher(.stubborn(.seconds(5)))
+        let fetcher = StubLinkFetcher(.stubborn(TestTiming.limit(.seconds(5))))
         // Measured off the main actor, so a busy main actor in parallel tests does not count.
         let (result, elapsed) = await Task.detached {
             let clock = ContinuousClock()
@@ -200,7 +200,7 @@ struct LinkMetadataTests {
             return (result, clock.now - start)
         }.value
         #expect(result == nil)
-        #expect(elapsed < .seconds(3), "returned after \(elapsed), the fetch alone takes 5 s")
+        #expect(elapsed < TestTiming.limit(.seconds(3)), "returned after \(elapsed), the fetch alone takes longer")
 
         // Cancelling the caller (setting turned off, URL edited) also ends it at once, long before the timeout.
         let cancelled = Task.detached {
@@ -214,7 +214,7 @@ struct LinkMetadataTests {
         cancelled.cancel()
         let (cancelledResult, cancelledElapsed) = await cancelled.value
         #expect(cancelledResult == nil)
-        #expect(cancelledElapsed < .seconds(3), "returned after \(cancelledElapsed)")
+        #expect(cancelledElapsed < TestTiming.limit(.seconds(3)), "returned after \(cancelledElapsed)")
     }
 
     @Test func stalledImageLoadEndsOnCancellation() async throws {
@@ -227,7 +227,7 @@ struct LinkMetadataTests {
         task.cancel()
         let done = Flag()
         Task { _ = await task.value; done.set() }
-        #expect(await eventually(timeout: .seconds(2)) { done.isSet })
+        #expect(await eventually(timeout: TestTiming.limit(.seconds(2))) { done.isSet })
 
         // A provider that answers on a background queue still delivers its data.
         let png = makePNG(width: 8, height: 8)

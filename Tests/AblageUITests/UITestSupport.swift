@@ -46,3 +46,11 @@ func insertTexts(_ texts: [String], into store: ItemStore) throws -> [ItemID] {
         return try store.insert(try store.preparer.prepareNow(snapshot)).item.id
     }
 }
+
+/// Wall-clock limits in tests. Shared CI machines (`CI` is set there) run many tests at once and can stall a
+/// thread for seconds, so their limits are five times wider. Locally the limits stay tight.
+enum TestTiming {
+    static let factor = ProcessInfo.processInfo.environment["CI"] == nil ? 1 : 5
+
+    static func limit(_ duration: Duration) -> Duration { duration * factor }
+}

@@ -111,7 +111,7 @@ struct SearchEngineTypoTests {
             var result = SearchResult()
             let elapsed = clock.measure { result = engine.run(query) }
             print("search \(name): \(elapsed) → \(result.ids.count) ids\(result.isApproximate ? " (typo)" : "")")
-            #expect(elapsed < .milliseconds(100), "\(name) took \(elapsed)")
+            #expect(elapsed < TestTiming.limit(.milliseconds(100)), "\(name) took \(elapsed)")
         }
         #expect(!engine.run(SearchQuery(text: "lieferschien")).ids.isEmpty, "typo fallback finds 'lieferschein'")
         _ = _dir

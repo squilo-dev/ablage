@@ -434,7 +434,7 @@ struct SearchPanelPerformanceTests {
         for (name, step) in steps {
             let elapsed = clock.measure(step)
             print("panel search \(name): \(elapsed) → \(model.ids.count) ids")
-            #expect(elapsed < .milliseconds(100), "\(name) took \(elapsed)")
+            #expect(elapsed < TestTiming.limit(.milliseconds(100)), "\(name) took \(elapsed)")
         }
         _ = dir
     }
